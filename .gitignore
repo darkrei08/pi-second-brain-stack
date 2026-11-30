@@ -34,3 +34,5 @@ node_modules
 # Graphify generated metadata (keep the graph export)
 graphify-out/*
 !graphify-out/graph.json
+.codegraph/
+graphify-out/
