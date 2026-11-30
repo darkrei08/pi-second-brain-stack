@@ -30,3 +30,7 @@ __pycache__/
 
 # Installed dependencies are environment, not repository content
 node_modules
+
+# Graphify generated metadata (keep the graph export)
+graphify-out/.graphify_*
+graphify-out/manifest.json
