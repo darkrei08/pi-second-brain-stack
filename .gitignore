@@ -32,5 +32,5 @@ __pycache__/
 node_modules
 
 # Graphify generated metadata (keep the graph export)
-graphify-out/.graphify_*
-graphify-out/manifest.json
+graphify-out/*
+!graphify-out/graph.json
