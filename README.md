@@ -14,6 +14,12 @@ Public design documents:
 
 This document records the current recommendation. It does not implement the stack and it does not constitute legal advice or a compliance certification.
 
+## Architecture
+
+![Architecture of the reference stack: the operator browser, the Open WebUI shell with its retrieval filter and research pipe, the bearer-token product API gateway, PostgreSQL with pgvector, the parser engine and the customer-owned model endpoint](docs/archify/second-brain-stack.svg)
+
+The gateway is the only storage client: the shell and its plugins reach it over HTTP, and it derives owner scope from the authenticated caller. Dashed paths leave the compose stack, to the parser engine and to the customer-owned OpenAI-compatible endpoint. The boxes show current wiring, not timing or sizing.
+
 ## Executive decision
 
 Use a thin, proprietary API gateway as the stable product boundary. Put the user interfaces and processing engines behind that boundary.
