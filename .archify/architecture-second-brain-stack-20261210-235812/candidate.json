@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Second Brain Stack: shell, gateway and stores",
+    "output": ".archify/architecture-second-brain-stack-20261210-235812/second-brain-stack.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/darkrei08/pi-second-brain-stack.git",
+      "revision": "ccf5deaf657f3c5a402b4e2b2eff84b031b43bb8"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Operator browser",
+      "sublabel": "127.0.0.1:3300",
+      "sources": [
+        {
+          "path": "compose.yaml",
+          "line": 47,
+          "end_line": 55
+        },
+        {
+          "path": ".env.example",
+          "line": 38,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Open WebUI shell",
+      "sublabel": "open-webui v0.6.5",
+      "tag": "folder scope forwarded",
+      "sources": [
+        {
+          "path": "compose.yaml",
+          "line": 47,
+          "end_line": 80
+        },
+        {
+          "path": "openwebui/README.md",
+          "line": 27,
+          "end_line": 34
+        }
+      ]
+    },
+    {
+      "id": "retrieval-filter",
+      "type": "backend",
+      "label": "Retrieval filter",
+      "sublabel": "inlet hook, folder_id",
+      "sources": [
+        {
+          "path": "openwebui/filters/gateway_retrieval.py",
+          "line": 157,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "research-pipe",
+      "type": "backend",
+      "label": "Research pipe",
+      "sublabel": "model id: research",
+      "sources": [
+        {
+          "path": "openwebui/pipes/gateway_research.py",
+          "line": 176,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "Product API gateway",
+      "sublabel": "Bearer token, owner scope",
+      "tag": "Node 22 :18080",
+      "sources": [
+        {
+          "path": "compose.yaml",
+          "line": 20,
+          "end_line": 45
+        },
+        {
+          "path": "src/gateway/authentication.js",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "src/gateway/quota.js",
+          "line": 6,
+          "end_line": 33
+        }
+      ]
+    },
+    {
+      "id": "parser-engine",
+      "type": "backend",
+      "label": "Parser engine",
+      "sublabel": "Docling Serve contract",
+      "tag": "loopback allowlist",
+      "sources": [
+        {
+          "path": "src/parser-engine-client.js",
+          "line": 58,
+          "end_line": 91
+        },
+        {
+          "path": "src/gateway/routes/parse.js",
+          "line": 36,
+          "end_line": 50
+        },
+        {
+          "path": ".env.example",
+          "line": 46,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL + pgvector",
+      "sublabel": "pg17, 127.0.0.1:55433",
+      "sources": [
+        {
+          "path": "compose.yaml",
+          "line": 2,
+          "end_line": 18
+        },
+        {
+          "path": "docker/postgres/init/006-graph-projection.sql",
+          "line": 1,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "answer-model",
+      "type": "external",
+      "label": "Answer / embedding endpoint",
+      "sublabel": "OpenAI-compatible, allowlisted",
+      "tag": "customer-owned",
+      "sources": [
+        {
+          "path": "compose.yaml",
+          "line": 23,
+          "end_line": 31
+        },
+        {
+          "path": ".env.example",
+          "line": 27,
+          "end_line": 36
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Reference compose stack, host network, loopback only",
+      "wraps": [
+        "shell",
+        "retrieval-filter",
+        "research-pipe",
+        "gateway",
+        "postgres"
+      ],
+      "pad": 40
+    }
+  ],
+  "connections": [
+    {
+      "id": "operator-shell",
+      "from": "operator",
+      "to": "shell",
+      "label": "session",
+      "variant": "emphasis"
+    },
+    {
+      "id": "shell-filter",
+      "from": "shell",
+      "to": "retrieval-filter",
+      "label": "inlet"
+    },
+    {
+      "id": "filter-gateway",
+      "from": "retrieval-filter",
+      "to": "gateway",
+      "label": "POST /v1/retrieval/query"
+    },
+    {
+      "id": "shell-pipe",
+      "from": "shell",
+      "to": "research-pipe",
+      "label": "Research model"
+    },
+    {
+      "id": "pipe-gateway",
+      "from": "research-pipe",
+      "to": "gateway",
+      "label": "POST /v1/answers"
+    },
+    {
+      "id": "gateway-postgres",
+      "from": "gateway",
+      "to": "postgres",
+      "label": "SQL, owner-scoped"
+    },
+    {
+      "id": "gateway-parser",
+      "from": "gateway",
+      "to": "parser-engine",
+      "label": "POST /v1/convert/source",
+      "variant": "dashed",
+      "labelDy": 46
+    },
+    {
+      "id": "gateway-model",
+      "from": "gateway",
+      "to": "answer-model",
+      "label": "chat + embeddings",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Trust boundary",
+      "items": [
+        "The gateway is the only component that touches storage; shell plugins speak HTTP only.",
+        "owner_id comes from the authenticated caller; a body-supplied owner_id is rejected.",
+        "The shell passes its user id as x-shell-user-id; /healthz and /readyz skip authentication."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Ingest and retrieval",
+      "items": [
+        "The filter requests lexical retrieval by default; hybrid mode embeds the query first.",
+        "Matches return as a system message marked untrusted document evidence.",
+        "Parser output is normalized, segmented, then saved with retention state active."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Deployment facts",
+      "items": [
+        "Compose copies the pinned backend checkout into the gateway container and runs its npm start, not this tree's src.",
+        "Shell plugins are mounted from the shell checkout; bootstrap.py imports them as Functions.",
+        "Parser and model endpoints stay customer-owned, reached over loopback or an explicit allowlist."
+      ]
+    }
+  ]
+}
