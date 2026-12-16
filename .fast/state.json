@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "command": [
+    "node",
+    "-e",
+    "require('child_process').execFileSync('graphify',['hook','status'],{stdio:'ignore'})"
+  ],
+  "lang": "node",
+  "runtime": "/root/.nvm/versions/node/v22.23.4/bin/node",
+  "base": ".",
+  "wall": 0.105228,
+  "hotspots": [],
+  "ports": {},
+  "bench": null
+}
